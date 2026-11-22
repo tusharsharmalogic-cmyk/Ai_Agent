@@ -308,52 +308,6 @@
     <string name="setting_summary_rendering_inverted_grayscale">
         Inverted Grayscale
     </string>
-    <!-- AdBlock setting -->
-    <string name="setting_title_adblock">
-        AdBlock
-    </string>
-    <string name="setting_summary_adblock">
-        Enable AdBlock (legacy host file)
-    </string>
-    <string name="setting_title_redirect_block">
-        Redirect / Popup Blocker
-    </string>
-    <string name="setting_summary_redirect_block">
-        Blocks popup ads and download-button redirect traps
-    </string>
-    <string name="toast_redirect_blocked">
-        🚫 Ad redirect blocked
-    </string>
-    <string name="toast_popup_blocked">
-        🚫 Popup blocked
-    </string>
-    <string name="menu_redirect_toggle_on">
-        AdBlock: Redirects+Popups [ON]
-    </string>
-    <string name="menu_redirect_toggle_off">
-        AdBlock: Redirects+Popups [OFF]
-    </string>
-    <string name="toast_redirect_enabled">
-        Redirect + Popup blocker ON
-    </string>
-    <string name="toast_redirect_disabled">
-        Redirect + Popup blocker OFF
-    </string>
-    <string name="setting_title_whitelist">
-        Whitelist
-    </string>
-    <string name="setting_summary_whitelist">
-        Allow these sites show ads
-    </string>
-    <string name="setting_title_export_whilelist">
-        Export whitelist
-    </string>
-    <string name="setting_title_import_whilelist">
-        Import whilelist
-    </string>
-    <string name="whilelist_filename">
-        NinjaWhitelist
-    </string>
     <!-- Readability setting -->
     <string name="setting_title_readability">
         Readability
@@ -425,9 +379,6 @@
     <string name="toast_add_token_successful">
         Successfully added Readability API
     </string>
-    <string name="toast_add_whitelist_successful">
-        Successfully added Domain
-    </string>
     <string name="toast_already_at_the_front">
         Already at the front
     </string>
@@ -449,9 +400,6 @@
     <string name="toast_delete_successful">
         Successfully Deleted
     </string>
-    <string name="toast_domain_already_exists">
-        Domain already exists
-    </string>
     <string name="toast_double_taps_quit">
         Press again to exit
     </string>
@@ -464,23 +412,11 @@
     <string name="toast_export_bookmarks_failed">
         Failed to export Bookmarks
     </string>
-    <string name="toast_export_whitelist_successful">
-        Exported whitelist file at:&#160;
-    </string>
-    <string name="toast_export_whitelist_failed">
-        Failed to export Whitelist
-    </string>
     <string name="toast_import_bookmarks_successful">
         Imported bookmarks count:&#160;
     </string>
     <string name="toast_import_bookmarks_failed">
         Failed to import Bookmarks
-    </string>
-    <string name="toast_import_whitelist_successful">
-        Imported domains count:&#160;
-    </string>
-    <string name="toast_import_whitelist_failed">
-        Failed to import Whitelist
     </string>
     <string name="toast_input_empty">
         You haven\'t input anything
@@ -542,19 +478,6 @@
         Go to https://www.readability.com/developers/api to get your own Readability token
     </string>
 
-    <!-- Whitelist -->
-    <string name="whitelist_label">
-        Whitelist
-    </string>
-    <string name="whitelist_menu_clear">
-        Clear
-    </string>
-    <string name="whitelist_edit_hint">
-        Domain
-    </string>
-    <string name="whitelist_add">
-        Add
-    </string>
 
     <!-- AI Agent -->
     <string name="setting_title_ai_agent">
@@ -587,6 +510,74 @@
     </string>
     <string name="agent_paused_badge">
         AGENT OFF
+    </string>
+
+    <!-- Custom JavaScript -->
+    <string name="setting_title_user_scripts_category">
+        Custom JavaScript
+    </string>
+    <string name="setting_title_user_scripts_enable">
+        Enable custom JavaScript
+    </string>
+    <string name="setting_summary_user_scripts_enable">
+        Run your own scripts on the websites they match
+    </string>
+    <string name="setting_title_user_scripts">
+        Manage scripts
+    </string>
+    <string name="setting_summary_user_scripts">
+        Add or import Tampermonkey-style userscripts
+    </string>
+    <string name="user_script_label">
+        Custom JavaScript
+    </string>
+    <string name="user_script_add">
+        Add
+    </string>
+    <string name="user_script_import">
+        Import from file
+    </string>
+    <string name="user_script_empty">
+        No scripts yet.\n\nTap Add to paste a script, or use the menu to import a .js file. Tampermonkey headers (@match, @include, @exclude) and GM_ functions are supported.
+    </string>
+    <string name="user_script_untitled">
+        Untitled script
+    </string>
+    <string name="user_script_name_hint">
+        Script name
+    </string>
+    <string name="user_script_save">
+        Save
+    </string>
+    <string name="user_script_delete">
+        Delete
+    </string>
+    <string name="user_script_delete_confirm">
+        Delete this script?
+    </string>
+    <string name="user_script_saved">
+        Script saved
+    </string>
+    <string name="user_script_deleted">
+        Script deleted
+    </string>
+    <string name="user_script_code_empty">
+        Script is empty
+    </string>
+    <string name="user_script_imported">
+        Script imported
+    </string>
+    <string name="user_script_updated">
+        Script updated
+    </string>
+    <string name="user_script_import_failed">
+        Could not import this file
+    </string>
+    <string name="user_script_all_sites">
+        All websites
+    </string>
+    <string name="user_script_replaces_agent">
+        Replaces the built-in AI agent on its sites
     </string>
 
     <string name="system_prompt_save">

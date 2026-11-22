@@ -7,9 +7,6 @@
     </string>
 
     <!-- General -->
-    <string name="sp_ad_block">
-        SP_AD_BLOCK_9
-    </string>
     <string name="sp_anchor">
         SP_ANCHOR_9
     </string>
@@ -104,13 +101,13 @@
         SP_AGENT_PAUSED_9
     </string>
 
-    <string name="sp_last_url">
-        SP_LAST_URL_9
+    <!-- Custom JavaScript -->
+    <string name="sp_user_scripts_enabled">
+        SP_USER_SCRIPTS_ENABLED_9
     </string>
 
-    <!-- TUXORA Redirect / Popup Ad Blocker -->
-    <string name="sp_redirect_block">
-        SP_REDIRECT_BLOCK_1
+    <string name="sp_last_url">
+        SP_LAST_URL_9
     </string>
 
 </resources>

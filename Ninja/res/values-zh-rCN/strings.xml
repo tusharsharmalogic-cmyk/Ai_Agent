@@ -308,28 +308,6 @@
     <string name="setting_summary_rendering_inverted_grayscale">
         反转灰度
     </string>
-    <!-- AdBlock setting -->
-    <string name="setting_title_adblock">
-        AdBlock
-    </string>
-    <string name="setting_summary_adblock">
-        允许运行AdBlock
-    </string>
-    <string name="setting_title_whitelist">
-        白名单
-    </string>
-    <string name="setting_summary_whitelist">
-        允许某些站点显示广告
-    </string>
-    <string name="setting_title_export_whilelist">
-        导出白名单
-    </string>
-    <string name="setting_title_import_whilelist">
-        导入白名单
-    </string>
-    <string name="whilelist_filename">
-        Ninja白名单
-    </string>
     <!-- Readability setting -->
     <string name="setting_title_readability">
         阅读模式
@@ -401,9 +379,6 @@
     <string name="toast_add_token_successful">
         添加Readability令牌成功
     </string>
-    <string name="toast_add_whitelist_successful">
-        添加域名成功
-    </string>
     <string name="toast_already_at_the_front">
         已经是最前面了
     </string>
@@ -425,9 +400,6 @@
     <string name="toast_delete_successful">
         删除成功
     </string>
-    <string name="toast_domain_already_exists">
-        域名已经存在了
-    </string>
     <string name="toast_double_taps_quit">
         再点击一下退出
     </string>
@@ -440,23 +412,11 @@
     <string name="toast_export_bookmarks_failed">
         导出书签失败
     </string>
-    <string name="toast_export_whitelist_successful">
-        导出的白名单文件位于：
-    </string>
-    <string name="toast_export_whitelist_failed">
-        导出白名单失败
-    </string>
     <string name="toast_import_bookmarks_successful">
         导入的书签数量：
     </string>
     <string name="toast_import_bookmarks_failed">
         导入书签失败
-    </string>
-    <string name="toast_import_whitelist_successful">
-        导入的域名数量：
-    </string>
-    <string name="toast_import_whitelist_failed">
-        导入白名单失败
     </string>
     <string name="toast_input_empty">
         你还没有输入任何东西
@@ -518,18 +478,5 @@
         前往https://www.readability.com/developers/api获取你自己的Readability令牌
     </string>
 
-    <!-- Whitelist -->
-    <string name="whitelist_label">
-        白名单
-    </string>
-    <string name="whitelist_menu_clear">
-        清空
-    </string>
-    <string name="whitelist_edit_hint">
-        域名
-    </string>
-    <string name="whitelist_add">
-        添加
-    </string>
 
 </resources>

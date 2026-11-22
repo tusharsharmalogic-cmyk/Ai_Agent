@@ -104,30 +104,6 @@
 
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/setting_title_adblock">
-
-        <CheckBoxPreference android:key="@string/sp_ad_block"
-                            android:defaultValue="true"
-                            android:title="@string/setting_title_adblock"
-                            android:summary="@string/setting_summary_adblock">
-        </CheckBoxPreference>
-
-        <CheckBoxPreference android:key="@string/sp_redirect_block"
-                            android:defaultValue="true"
-                            android:title="@string/setting_title_redirect_block"
-                            android:summary="@string/setting_summary_redirect_block">
-        </CheckBoxPreference>
-
-        <Preference android:title="@string/setting_title_whitelist"
-                    android:summary="@string/setting_summary_whitelist">
-        </Preference>
-
-        <Preference android:title="@string/setting_title_export_whilelist" />
-
-        <Preference android:title="@string/setting_title_import_whilelist" />
-
-    </PreferenceCategory>
-
     <PreferenceCategory android:title="@string/setting_title_readability">
 
         <CheckBoxPreference android:key="@string/sp_readability"
@@ -146,6 +122,20 @@
 
         <Preference android:title="@string/setting_title_system_prompt"
                     android:summary="@string/setting_summary_system_prompt">
+        </Preference>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/setting_title_user_scripts_category">
+
+        <CheckBoxPreference android:key="@string/sp_user_scripts_enabled"
+                            android:defaultValue="true"
+                            android:title="@string/setting_title_user_scripts_enable"
+                            android:summary="@string/setting_summary_user_scripts_enable">
+        </CheckBoxPreference>
+
+        <Preference android:title="@string/setting_title_user_scripts"
+                    android:summary="@string/setting_summary_user_scripts">
         </Preference>
 
     </PreferenceCategory>

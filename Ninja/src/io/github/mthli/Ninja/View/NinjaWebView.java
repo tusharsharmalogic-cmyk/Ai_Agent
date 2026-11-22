@@ -46,10 +46,6 @@ public class NinjaWebView extends WebView implements AlbumController {
     private NinjaClickHandler clickHandler;
     private GestureDetector gestureDetector;
 
-    private AdBlock adBlock;
-    public AdBlock getAdBlock() {
-        return adBlock;
-    }
 
     private TermuxBridge termuxBridge;
     public TermuxBridge getTermuxBridge() {
@@ -84,7 +80,6 @@ public class NinjaWebView extends WebView implements AlbumController {
         this.animTime = getResources().getInteger(android.R.integer.config_shortAnimTime);
         this.foreground = false;
 
-        this.adBlock = new AdBlock(this.context);
         this.termuxBridge = new TermuxBridge(this.context);
         this.album = new Album(this.context, this, this.browserController);
         this.webViewClient = new NinjaWebViewClient(this);
@@ -126,18 +121,6 @@ public class NinjaWebView extends WebView implements AlbumController {
             @Override
             public boolean onTouch(View view, MotionEvent motionEvent) {
                 gestureDetector.onTouchEvent(motionEvent);
-                // TUXORA: remember the page host at the moment of a real tap
-                // so NinjaWebViewClient can distinguish genuine user clicks
-                // from silent JS-driven redirect traps.
-                if (motionEvent.getAction() == MotionEvent.ACTION_DOWN) {
-                    try {
-                        RedirectAdBlocker b = webViewClient.getRedirectAdBlocker();
-                        if (b != null) {
-                            String host = android.net.Uri.parse(getUrl()).getHost();
-                            b.onUserClick(host);
-                        }
-                    } catch (Exception ignored) {}
-                }
                 return false;
             }
         });
@@ -222,7 +205,6 @@ public class NinjaWebView extends WebView implements AlbumController {
         int mode = Integer.valueOf(sp.getString(context.getString(R.string.sp_rendering), "0"));
         initRendering(mode);
 
-        webViewClient.enableAdBlock(sp.getBoolean(context.getString(R.string.sp_ad_block), true));
     }
 
     private synchronized void initAlbum() {
@@ -296,7 +278,6 @@ public class NinjaWebView extends WebView implements AlbumController {
             return;
         }
 
-        webViewClient.updateWhite(adBlock.isWhite(url));
         super.loadUrl(url);
         if (browserController != null && foreground) {
             browserController.updateBookmarks();
@@ -305,7 +286,6 @@ public class NinjaWebView extends WebView implements AlbumController {
 
     @Override
     public void reload() {
-        webViewClient.updateWhite(adBlock.isWhite(getUrl()));
         super.reload();
     }
 

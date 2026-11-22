@@ -45,7 +45,14 @@ No cloud. No server port. No extension. Just your browser, your AI tab, and your
 ---
 
 ## What it still is underneath
-Ninja's original browsing shell is untouched: open links in background, custom home, fashion tab switcher, AdBlock + whitelist, Readability, whole-page screenshot, custom volume control, etc. — see the upstream [Ninja README](https://github.com/mthli/Ninja) for the full classic feature set.
+Ninja's original browsing shell is untouched: open links in background, custom home, fashion tab switcher, Readability, whole-page screenshot, custom volume control, etc. — see the upstream [Ninja README](https://github.com/mthli/Ninja) for the full classic feature set.
+
+## Custom JavaScript (Tampermonkey-style)
+`Settings → Custom JavaScript → Manage scripts` lets you add (paste) or import a `.js` userscript and run it on any website.
+
+- Supports `@match`, `@include`, `@exclude`, `@exclude-match` (no header = runs on every http/https page), and the `GM_getValue/setValue/deleteValue/listValues`, `GM_addStyle`, `GM_log`, `GM_xmlhttpRequest`, `GM_setClipboard`, `GM_openInTab`, `GM_info`, `unsafeWindow` and `GM.*` promise APIs.
+- `GM_xmlhttpRequest` to `http://localhost:5000/*` goes through the Termux bridge on the AI chat sites, so the Termux AI Agent userscript runs unchanged. A script with `@namespace termux-agent` replaces the built-in agent on its sites.
+- Not supported: `@require`, `@resource`, `@run-at document-start` (scripts run once the page has finished loading), cross-origin `GM_xmlhttpRequest` beyond normal browser CORS rules.
 
 ## How to build
 - **Push to your fork** → GitHub Actions builds a signed debug APK automatically.

@@ -47,9 +47,6 @@ In `Settings/Browser/Volume control` you can set the volume keys behavior to:
 
  - System default.
 
-## AdBlock whitelist:
-
-Since AdBlock maybe cause some websites display error, you can add those websites to the whitelist `Settings/AdBlock/Whitelist`.
 
 ## Readability:
 

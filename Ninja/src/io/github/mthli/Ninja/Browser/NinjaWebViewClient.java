@@ -20,48 +20,22 @@ import android.widget.LinearLayout;
 import io.github.mthli.Ninja.R;
 import io.github.mthli.Ninja.Unit.BrowserUnit;
 import io.github.mthli.Ninja.Unit.IntentUnit;
+import io.github.mthli.Ninja.Unit.UserScriptUnit;
 import io.github.mthli.Ninja.View.NinjaWebView;
-
-import java.io.ByteArrayInputStream;
 
 public class NinjaWebViewClient extends WebViewClient {
     private NinjaWebView ninjaWebView;
     private Context context;
 
-    private AdBlock adBlock;
-    private RedirectAdBlocker redirectAdBlocker;
-
-    private boolean white;
-    public void updateWhite(boolean white) {
-        this.white = white;
-    }
-
-    private boolean enable;
-    public void enableAdBlock(boolean enable) {
-        this.enable = enable;
-    }
-
     public NinjaWebViewClient(NinjaWebView ninjaWebView) {
         super();
         this.ninjaWebView = ninjaWebView;
         this.context = ninjaWebView.getContext();
-        this.adBlock = ninjaWebView.getAdBlock();
-        this.redirectAdBlocker = new RedirectAdBlocker(context);
-        this.white = false;
-        this.enable = true;
-    }
-
-    public RedirectAdBlocker getRedirectAdBlocker() {
-        return redirectAdBlocker;
     }
 
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
         super.onPageStarted(view, url, favicon);
-
-        if (redirectAdBlocker != null) {
-            redirectAdBlocker.onPageStart(url);
-        }
 
         // Bridge sirf AI chat sites ke liye on hota hai (TermuxBridge.ALLOWED_HOSTS).
         try {
@@ -83,12 +57,7 @@ public class NinjaWebViewClient extends WebViewClient {
         super.onPageFinished(view, url);
 
         injectAgent(view, url);
-
-        // TUXORA: kill meta-refresh auto-redirects and window.open() popups
-        // (JS-layer belt-and-suspenders — native layer already blocks these).
-        if (RedirectAdBlocker.isEnabled(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-            view.evaluateJavascript(RedirectAdBlocker.getMetaRefreshKillerJs(), null);
-        }
+        injectUserScripts(view, url);
 
         if (!ninjaWebView.getSettings().getLoadsImagesAutomatically()) {
             ninjaWebView.getSettings().setLoadsImagesAutomatically(true);
@@ -122,10 +91,28 @@ public class NinjaWebViewClient extends WebViewClient {
         return out.toString("UTF-8");
     }
 
+    // ── Custom JavaScript (Tampermonkey-style userscripts) ───────────────────
+    private void injectUserScripts(WebView view, String url) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) {
+            return;
+        }
+        try {
+            for (String js : UserScriptUnit.buildInjections(context, url)) {
+                view.evaluateJavascript(js, null);
+            }
+        } catch (Exception e) {
+            // a bad script must never break browsing
+        }
+    }
+
     private void injectAgent(WebView view, String url) {
         try {
             String host = android.net.Uri.parse(url).getHost();
             if (!TermuxBridge.isAllowedHost(host)) {
+                return;
+            }
+            // A custom script with @namespace termux-agent replaces the built-in agent.
+            if (UserScriptUnit.overridesBuiltInAgent(context, url)) {
                 return;
             }
 
@@ -162,44 +149,7 @@ public class NinjaWebViewClient extends WebViewClient {
             } catch (Exception e) {} // When intent fail will crash
         }
 
-        // TUXORA: redirect / popup ad trap detection.
-        if (redirectAdBlocker != null
-                && redirectAdBlocker.shouldBlock(view.getUrl(), url)) {
-            io.github.mthli.Ninja.View.NinjaToast.show(context, R.string.toast_redirect_blocked);
-            return true; // cancel navigation — page stays on the original
-        }
-
-        white = adBlock.isWhite(url);
         return super.shouldOverrideUrlLoading(view, url);
-    }
-
-    @Deprecated
-    @Override
-    public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
-        if (enable && !white && adBlock.isAd(url)) {
-            return new WebResourceResponse(
-                    BrowserUnit.MIME_TYPE_TEXT_PLAIN,
-                    BrowserUnit.URL_ENCODING,
-                    new ByteArrayInputStream("".getBytes())
-            );
-        }
-
-        return super.shouldInterceptRequest(view, url);
-    }
-
-    @Override
-    public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            if (enable && !white && adBlock.isAd(request.getUrl().toString())) {
-                return new WebResourceResponse(
-                        BrowserUnit.MIME_TYPE_TEXT_PLAIN,
-                        BrowserUnit.URL_ENCODING,
-                        new ByteArrayInputStream("".getBytes())
-                );
-            }
-        }
-
-        return super.shouldInterceptRequest(view, request);
     }
 
     @Override

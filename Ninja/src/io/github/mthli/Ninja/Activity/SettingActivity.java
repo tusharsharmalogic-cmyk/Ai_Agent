@@ -7,7 +7,6 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import io.github.mthli.Ninja.Task.ImportBookmarksTask;
-import io.github.mthli.Ninja.Task.ImportWhitelistTask;
 import io.github.mthli.Ninja.View.NinjaToast;
 import io.github.mthli.Ninja.Fragment.SettingFragment;
 import io.github.mthli.Ninja.R;
@@ -68,13 +67,6 @@ public class SettingActivity extends Activity {
             } else {
                 File file = new File(data.getData().getPath());
                 new ImportBookmarksTask(fragment, file).execute();
-            }
-        } else if (requestCode == IntentUnit.REQUEST_WHITELIST) {
-            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
-                NinjaToast.show(this, R.string.toast_import_whitelist_failed);
-            } else {
-                File file = new File(data.getData().getPath());
-                new ImportWhitelistTask(fragment, file).execute();
             }
         } else if (requestCode == IntentUnit.REQUEST_CLEAR) {
             if (resultCode == Activity.RESULT_OK && data != null && data.hasExtra(ClearActivity.DB_CHANGE)) {

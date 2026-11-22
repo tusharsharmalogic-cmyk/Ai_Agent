@@ -69,18 +69,6 @@ public class RecordAction {
         return true;
     }
 
-    public boolean addDomain(String domain) {
-        if (domain == null || domain.trim().isEmpty()) {
-            return false;
-        }
-
-        ContentValues values = new ContentValues();
-        values.put(RecordUnit.COLUMN_DOMAIN, domain.trim());
-        database.insert(RecordUnit.TABLE_WHITELIST, null, values);
-
-        return true;
-    }
-
     public boolean addGridItem(GridItem item) {
         if (item == null
                 || item.getTitle() == null
@@ -200,34 +188,6 @@ public class RecordAction {
         return false;
     }
 
-    public boolean checkDomain(String domain) {
-        if (domain == null || domain.trim().isEmpty()) {
-            return false;
-        }
-
-        Cursor cursor = database.query(
-                RecordUnit.TABLE_WHITELIST,
-                new String[] {RecordUnit.COLUMN_DOMAIN},
-                RecordUnit.COLUMN_DOMAIN + "=?",
-                new String[] {domain.trim()},
-                null,
-                null,
-                null
-        );
-
-        if (cursor != null) {
-            boolean result = false;
-            if (cursor.moveToFirst()) {
-                result = true;
-            }
-            cursor.close();
-
-            return result;
-        }
-
-        return false;
-    }
-
     public boolean checkGridItem(GridItem item) {
         if (item == null || item.getURL() == null || item.getURL().trim().isEmpty()) {
             return false;
@@ -311,15 +271,6 @@ public class RecordAction {
         return true;
     }
 
-    public boolean deleteDomain(String domain) {
-        if (domain == null || domain.trim().isEmpty()) {
-            return false;
-        }
-
-        database.execSQL("DELETE FROM "+ RecordUnit.TABLE_WHITELIST + " WHERE " + RecordUnit.COLUMN_DOMAIN + " = " + "\"" + domain.trim() + "\"");
-        return true;
-    }
-
     public boolean deleteGridItem(GridItem item) {
         if (item == null || item.getURL() == null || item.getURL().trim().isEmpty()) {
             return false;
@@ -344,10 +295,6 @@ public class RecordAction {
 
     public void clearHistory() {
         database.execSQL("DELETE FROM " + RecordUnit.TABLE_HISTORY);
-    }
-
-    public void clearDomains() {
-        database.execSQL("DELETE FROM " + RecordUnit.TABLE_WHITELIST);
     }
 
     public void clearGrid() {
@@ -428,33 +375,6 @@ public class RecordAction {
         cursor.moveToFirst();
         while (!cursor.isAfterLast()) {
             list.add(getRecord(cursor));
-            cursor.moveToNext();
-        }
-        cursor.close();
-
-        return list;
-    }
-
-    public List<String> listDomains() {
-        List<String> list = new ArrayList<>();
-
-        Cursor cursor = database.query(
-                RecordUnit.TABLE_WHITELIST,
-                new String[] {RecordUnit.COLUMN_DOMAIN},
-                null,
-                null,
-                null,
-                null,
-                RecordUnit.COLUMN_DOMAIN
-        );
-
-        if (cursor == null) {
-            return list;
-        }
-
-        cursor.moveToFirst();
-        while (!cursor.isAfterLast()) {
-            list.add(cursor.getString(0));
             cursor.moveToNext();
         }
         cursor.close();

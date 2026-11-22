@@ -9,7 +9,6 @@ import android.webkit.CookieManager;
 import android.widget.*;
 import io.github.mthli.Ninja.Activity.ClearActivity;
 import io.github.mthli.Ninja.Activity.TokenActivity;
-import io.github.mthli.Ninja.Activity.WhitelistActivity;
 import io.github.mthli.Ninja.R;
 import io.github.mthli.Ninja.Task.*;
 import io.github.mthli.Ninja.Unit.IntentUnit;
@@ -119,19 +118,6 @@ public class SettingFragment extends PreferenceFragment implements SharedPrefere
     @Override
     public boolean onPreferenceTreeClick(PreferenceScreen preferenceScreen, Preference preference) {
         switch (preference.getTitleRes()) {
-            case R.string.setting_title_whitelist:
-                Intent toWhitelist = new Intent(getActivity(), WhitelistActivity.class);
-                getActivity().startActivity(toWhitelist);
-                break;
-            case R.string.setting_title_export_whilelist:
-                new ExportWhitelistTask(getActivity()).execute();
-                break;
-            case R.string.setting_title_import_whilelist:
-                Intent importWhitelist = new Intent(Intent.ACTION_GET_CONTENT);
-                importWhitelist.setType(IntentUnit.INTENT_TYPE_TEXT_PLAIN);
-                importWhitelist.addCategory(Intent.CATEGORY_OPENABLE);
-                getActivity().startActivityForResult(importWhitelist, IntentUnit.REQUEST_WHITELIST);
-                break;
             case R.string.setting_title_token:
                 Intent toToken = new Intent(getActivity(), TokenActivity.class);
                 getActivity().startActivity(toToken);
@@ -151,6 +137,9 @@ public class SettingFragment extends PreferenceFragment implements SharedPrefere
                 break;
             case R.string.setting_title_system_prompt:
                 getActivity().startActivity(new Intent(getActivity(), io.github.mthli.Ninja.Activity.SystemPromptActivity.class));
+                break;
+            case R.string.setting_title_user_scripts:
+                getActivity().startActivity(new Intent(getActivity(), io.github.mthli.Ninja.Activity.UserScriptActivity.class));
                 break;
             case R.string.setting_title_version:
                 NinjaToast.show(getActivity(), R.string.toast_emoji);

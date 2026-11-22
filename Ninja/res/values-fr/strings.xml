@@ -308,28 +308,6 @@
     <string name="setting_summary_rendering_inverted_grayscale">
         Échelle de gris inversée
     </string>
-    <!-- AdBlock setting -->
-    <string name="setting_title_adblock">
-        AdBlock
-    </string>
-    <string name="setting_summary_adblock">
-        Activer AdBlock
-    </string>
-    <string name="setting_title_whitelist">
-        Liste blanche
-    </string>
-    <string name="setting_summary_whitelist">
-        Autoriser ces sites Web à afficher des publicités
-    </string>
-    <string name="setting_title_export_whilelist">
-        Exporter la liste blanche
-    </string>
-    <string name="setting_title_import_whilelist">
-        Importer la liste blanche
-    </string>
-    <string name="whilelist_filename">
-        Liste blanche Ninja
-    </string>
     <!-- Readability setting -->
     <string name="setting_title_readability">
         Readability
@@ -401,9 +379,6 @@
     <string name="toast_add_token_successful">
         API Readability ajoutée
     </string>
-    <string name="toast_add_whitelist_successful">
-        Domaine ajouté
-    </string>
     <string name="toast_already_at_the_front">
         Déjà en premier-plan
     </string>
@@ -425,9 +400,6 @@
     <string name="toast_delete_successful">
         Supprimé
     </string>
-    <string name="toast_domain_already_exists">
-        Le domaine existe déjà
-    </string>
     <string name="toast_double_taps_quit">
         Appuyez encore pour quitter
     </string>
@@ -440,23 +412,11 @@
     <string name="toast_export_bookmarks_failed">
         Les favoris n\'ont pas été exportés
     </string>
-    <string name="toast_export_whitelist_successful">
-        Fichier de liste blanche exporté vers :&#160;
-    </string>
-    <string name="toast_export_whitelist_failed">
-        La liste blanche n\'a pas été exportée
-    </string>
     <string name="toast_import_bookmarks_successful">
         Nombre de favoris importés :&#160;
     </string>
     <string name="toast_import_bookmarks_failed">
         Les favoris n\'ont pas été importés"
-    </string>
-    <string name="toast_import_whitelist_successful">
-        Nombre de domaines importés :&#160;
-    </string>
-    <string name="toast_import_whitelist_failed">
-        La liste blanche n\'a pas été importée
     </string>
     <string name="toast_input_empty">
         Vous n\'avez rien entré
@@ -518,18 +478,5 @@
         Visitez https://www.readability.com/developers/api pour obtenir votre token Readability
     </string>
 
-    <!-- Whitelist -->
-    <string name="whitelist_label">
-        Liste blanche
-    </string>
-    <string name="whitelist_menu_clear">
-        Nettoyer
-    </string>
-    <string name="whitelist_edit_hint">
-        Modifier
-    </string>
-    <string name="whitelist_add">
-        Ajouter
-    </string>
 
 </resources>
