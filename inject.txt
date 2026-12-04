@@ -1,0 +1,17 @@
+Ninja/src/io/github/mthli/Ninja/Unit/UserScriptUnit.java:173:                gmShimCache = readAsset(context, "gm_shim.js");
+Ninja/src/io/github/mthli/Ninja/Unit/UserScriptUnit.java:185:     * A custom script with @namespace termux-agent (your own copy of the agent userscript)
+Ninja/src/io/github/mthli/Ninja/Activity/BrowserActivity.java:1540:            ((NinjaWebView) currentAlbumController).evaluateJavascript(js, new ValueCallback<String>() {
+Ninja/src/io/github/mthli/Ninja/Browser/UserScriptCore.java:10: * Tampermonkey-style userscript core (no Android dependencies, so it can be unit tested on a plain JVM).
+Ninja/src/io/github/mthli/Ninja/Browser/UserScriptCore.java:14: * - buildWrapper():  turns script code into a self-contained JS snippet for evaluateJavascript()
+Ninja/src/io/github/mthli/Ninja/Browser/UserScriptCore.java:294:     * unsafeWindow passed in as function parameters. Needs gm_shim.js (window.__tmGM) loaded first.
+Ninja/src/io/github/mthli/Ninja/Browser/UserScriptCore.java:298:        String displayName = (m.name == null || m.name.isEmpty()) ? "userscript" : m.name;
+Ninja/src/io/github/mthli/Ninja/Browser/NinjaWebViewClient.java:37:    public void onPageStarted(WebView view, String url, Bitmap favicon) {
+Ninja/src/io/github/mthli/Ninja/Browser/NinjaWebViewClient.java:38:        super.onPageStarted(view, url, favicon);
+Ninja/src/io/github/mthli/Ninja/Browser/NinjaWebViewClient.java:56:    public void onPageFinished(WebView view, String url) {
+Ninja/src/io/github/mthli/Ninja/Browser/NinjaWebViewClient.java:57:        super.onPageFinished(view, url);
+Ninja/src/io/github/mthli/Ninja/Browser/NinjaWebViewClient.java:94:    // ── Custom JavaScript (Tampermonkey-style userscripts) ───────────────────
+Ninja/src/io/github/mthli/Ninja/Browser/NinjaWebViewClient.java:101:                view.evaluateJavascript(js, null);
+Ninja/src/io/github/mthli/Ninja/Browser/NinjaWebViewClient.java:123:                        + readAsset("agent_userscript.js") + "\n})();";
+Ninja/src/io/github/mthli/Ninja/Browser/NinjaWebViewClient.java:127:                view.evaluateJavascript(agentJsCache, null);
+Ninja/src/io/github/mthli/Ninja/Browser/NinjaWebViewClient.java:129:                view.loadUrl("javascript:" + agentJsCache);
+Ninja/src/io/github/mthli/Ninja/Browser/TermuxBridge.java:20: * JS bridge: lets the AI chat pages (userscript) run Termux actions

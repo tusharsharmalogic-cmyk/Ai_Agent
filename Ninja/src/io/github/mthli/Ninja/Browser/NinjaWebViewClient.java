@@ -97,11 +97,13 @@ public class NinjaWebViewClient extends WebViewClient {
             return;
         }
         try {
-            for (String js : UserScriptUnit.buildInjections(context, url)) {
+            java.util.List<String> list = UserScriptUnit.buildInjections(context, url);
+            android.widget.Toast.makeText(context, "US inject: " + list.size(), android.widget.Toast.LENGTH_SHORT).show();
+            for (String js : list) {
                 view.evaluateJavascript(js, null);
             }
-        } catch (Exception e) {
-            // a bad script must never break browsing
+        } catch (Throwable e) {
+            android.widget.Toast.makeText(context, "US error: " + e, android.widget.Toast.LENGTH_LONG).show();
         }
     }
 
