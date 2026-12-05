@@ -97,20 +97,12 @@ public class NinjaWebViewClient extends WebViewClient {
             return;
         }
         try {
-            java.util.List<String> list = UserScriptUnit.buildInjections(context, url);
-            StringBuilder dbg = new StringBuilder("US inject: " + list.size() + " en=" + UserScriptUnit.isEnabled(context));
-            java.util.List<UserScriptUnit.Script> all = UserScriptUnit.load(context);
-            dbg.append(" n=" + all.size());
-            for (UserScriptUnit.Script s : all) {
-                dbg.append(" [" + s.name + " en=" + s.enabled + " m=" + UserScriptCore.matches(UserScriptCore.parseMeta(s.code), url) + "]");
-            }
-            dbg.append(" " + url);
-            android.widget.Toast.makeText(context, dbg.toString(), android.widget.Toast.LENGTH_LONG).show();
-            for (String js : list) {
+            for (String js : UserScriptUnit.buildInjections(context, url)) {
                 view.evaluateJavascript(js, null);
             }
         } catch (Throwable e) {
-            android.widget.Toast.makeText(context, "US error: " + e, android.widget.Toast.LENGTH_LONG).show();
+            // a bad script must never break browsing
+            android.util.Log.e("UserScript", "inject failed", e);
         }
     }
 
