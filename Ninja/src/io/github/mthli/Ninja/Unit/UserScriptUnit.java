@@ -154,11 +154,6 @@ public class UserScriptUnit {
             }
             UserScriptCore.Meta meta = UserScriptCore.parseMeta(s.code);
             if (UserScriptCore.matches(meta, url)) {
-                // The agent copy keeps using TermuxBridge for localhost:5000.
-                if (AGENT_NAMESPACE.equalsIgnoreCase(meta.namespace)) {
-                    wrappers.add(UserScriptCore.buildWrapper(s.id, meta, s.code));
-                    continue;
-                }
                 try {
                     if (netJsCache == null) {
                         netJsCache = readAsset(context, "us_net.js");
