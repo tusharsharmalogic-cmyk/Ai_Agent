@@ -295,6 +295,21 @@ public final class UserScriptCore {
      * The code is placed inline (no eval/new Function) so strict page CSPs cannot block it.
      */
     public static String buildWrapper(String id, Meta m, String code) {
+        return buildWrapper(id, m, code, null, null);
+    }
+
+    /** With netJs + token the script's requests go through the native bridge (UserScriptHttp). */
+    public static String buildWrapper(String id, Meta m, String code, String netJs, String token) {
+        String body = code == null ? "" : code;
+        if (netJs != null && token != null) {
+            // NET stays inside this closure so the page cannot read the token from a global.
+            // Inner function: the script may declare its own "fetch" without a SyntaxError.
+            body = "var NET=(" + netJs + ")(" + jsString(token) + ");\n"
+                    + "GM.xmlHttpRequest=NET.gmXhr;\n"
+                    + "(function(GM_xmlhttpRequest,fetch){\n"
+                    + "(function(){\n" + body + "\n}).call(window);\n"
+                    + "})(NET.xhr,NET.fetchFor(" + jsArray(m.connects) + "));";
+        }
         String displayName = (m.name == null || m.name.isEmpty()) ? "userscript" : m.name;
         return "(function(){\n"
                 + "try{\n"
@@ -303,7 +318,7 @@ public final class UserScriptCore {
                 + "G.run(" + infoJson(m) + ", function(unsafeWindow,GM_info,GM_getValue,GM_setValue,GM_deleteValue,"
                 + "GM_listValues,GM_addStyle,GM_log,GM_registerMenuCommand,GM_setClipboard,GM_openInTab,"
                 + "GM_xmlhttpRequest,GM){\n"
-                + (code == null ? "" : code) + "\n"
+                + body + "\n"
                 + "});\n"
                 + "}catch(e){ try{console.error(\"[UserScript] \"+" + jsString(displayName) + "+\":\", e);}catch(_){} }\n"
                 + "})();";

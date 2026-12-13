@@ -52,6 +52,11 @@ public class NinjaWebView extends WebView implements AlbumController {
         return termuxBridge;
     }
 
+    private UserScriptHttp userScriptHttp;
+    public UserScriptHttp getUserScriptHttp() {
+        return userScriptHttp;
+    }
+
     private boolean foreground;
     public boolean isForeground() {
         return foreground;
@@ -81,6 +86,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         this.foreground = false;
 
         this.termuxBridge = new TermuxBridge(this.context);
+        this.userScriptHttp = new UserScriptHttp(this);
         this.album = new Album(this.context, this, this.browserController);
         this.webViewClient = new NinjaWebViewClient(this);
         this.webChromeClient = new NinjaWebChromeClient(this);
@@ -113,6 +119,7 @@ public class NinjaWebView extends WebView implements AlbumController {
         setScrollbarFadingEnabled(true);
 
         addJavascriptInterface(termuxBridge, TermuxBridge.JS_NAME);
+        addJavascriptInterface(userScriptHttp, UserScriptHttp.JS_NAME);
 
         setWebViewClient(webViewClient);
         setWebChromeClient(webChromeClient);

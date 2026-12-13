@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.preference.PreferenceManager;
 import io.github.mthli.Ninja.Browser.TermuxBridge;
 import io.github.mthli.Ninja.Browser.UserScriptCore;
+import io.github.mthli.Ninja.Browser.UserScriptHttp;
 import io.github.mthli.Ninja.R;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -32,6 +33,7 @@ public class UserScriptUnit {
 
     private static String gmShimCache = null;
     private static String termuxShimCache = null;
+    private static String netJsCache = null;
 
     // ── Settings ─────────────────────────────────────────────────────────────
 
@@ -139,7 +141,7 @@ public class UserScriptUnit {
     }
 
     /** JS snippets (in run order) to evaluate on {@code url}; empty if no enabled script matches. */
-    public static List<String> buildInjections(Context context, String url) {
+    public static List<String> buildInjections(Context context, String url, UserScriptHttp http) {
         List<String> out = new ArrayList<String>();
         if (url == null || !isEnabled(context)) {
             return out;
@@ -152,7 +154,20 @@ public class UserScriptUnit {
             }
             UserScriptCore.Meta meta = UserScriptCore.parseMeta(s.code);
             if (UserScriptCore.matches(meta, url)) {
-                wrappers.add(UserScriptCore.buildWrapper(s.id, meta, s.code));
+                // The agent copy keeps using TermuxBridge for localhost:5000.
+                if (AGENT_NAMESPACE.equalsIgnoreCase(meta.namespace)) {
+                    wrappers.add(UserScriptCore.buildWrapper(s.id, meta, s.code));
+                    continue;
+                }
+                try {
+                    if (netJsCache == null) {
+                        netJsCache = readAsset(context, "us_net.js");
+                    }
+                } catch (Exception e) {
+                    return out;
+                }
+                wrappers.add(UserScriptCore.buildWrapper(s.id, meta, s.code,
+                        netJsCache, http.issueToken(meta.connects)));
             }
         }
         if (wrappers.isEmpty()) {
