@@ -104,6 +104,12 @@
                   android:windowSoftInputMode="adjustResize">
         </activity>
 
+        <activity android:name=".Activity.AgentCodeActivity"
+                  android:theme="@style/SettingActivityTheme"
+                  android:configChanges="orientation|screenSize|keyboardHidden"
+                  android:windowSoftInputMode="adjustResize">
+        </activity>
+
         <!-- ClearActivity -->
         <activity android:name=".Activity.ClearActivity"
                   android:label="@string/clear_label"

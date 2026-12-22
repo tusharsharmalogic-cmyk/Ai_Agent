@@ -80,6 +80,7 @@ public class NinjaWebViewClient extends WebViewClient {
 
     // ── Termux Agent injection ────────────────────────────────────────────────
     private static String agentJsCache = null;
+    private static String agentStamp = "";
 
     private String readAsset(String name) throws java.io.IOException {
         java.io.InputStream in = context.getAssets().open(name);
@@ -123,11 +124,23 @@ public class NinjaWebViewClient extends WebViewClient {
                 return;
             }
 
-            if (agentJsCache == null) {
+            // Settings > Agent code se save kiya hua code ho to wahi, warna app wala.
+            java.io.File own = context.getFileStreamPath("agent_override.js");
+            String stamp = own.exists() ? own.lastModified() + ":" + own.length() : "";
+            if (agentJsCache == null || !stamp.equals(agentStamp)) {
+                String body;
+                if (own.exists()) {
+                    java.util.Scanner sc = new java.util.Scanner(own, "UTF-8").useDelimiter("\\A");
+                    body = sc.hasNext() ? sc.next() : "";
+                    sc.close();
+                } else {
+                    body = readAsset("agent_userscript.js");
+                }
                 agentJsCache = "(function(){ if (window.__termuxAgentInjected) return; "
                         + "window.__termuxAgentInjected = true;\n"
                         + readAsset("termux_shim.js") + "\n;\n"
-                        + readAsset("agent_userscript.js") + "\n})();";
+                        + body + "\n})();";
+                agentStamp = stamp;
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
