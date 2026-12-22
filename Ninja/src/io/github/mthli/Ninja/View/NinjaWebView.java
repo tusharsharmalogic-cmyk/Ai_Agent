@@ -211,7 +211,40 @@ public class NinjaWebView extends WebView implements AlbumController {
 
         int mode = Integer.valueOf(sp.getString(context.getString(R.string.sp_rendering), "0"));
         initRendering(mode);
+        applySite(getUrl());
+    }
 
+    public static final String SITE_PREFS = "site_settings";
+
+    public static String hostOf(String url) {
+        String host = url == null ? null : android.net.Uri.parse(url).getHost();
+        return host == null ? "" : host;
+    }
+
+    /** Is site ki apni settings lagao; jo set nahi hai wo global se. */
+    public void applySite(String url) {
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences site = context.getSharedPreferences(SITE_PREFS, Context.MODE_PRIVATE);
+        String h = hostOf(url) + "|";
+        WebSettings ws = getSettings();
+
+        boolean js = site.getBoolean(h + "js", sp.getBoolean(context.getString(R.string.sp_javascript), true));
+        ws.setJavaScriptEnabled(js);
+        ws.setBlockNetworkImage(!site.getBoolean(h + "images", sp.getBoolean(context.getString(R.string.sp_images), true)));
+        ws.setTextZoom(site.getBoolean(h + "bigtext", false) ? 130 : 100);
+
+        String agent = sp.getString(context.getString(R.string.sp_user_agent), "0");
+        if (site.contains(h + "desktop")) {
+            agent = site.getBoolean(h + "desktop", false) ? "1" : "0";
+        }
+        String ua = "1".equals(agent) ? BrowserUnit.UA_DESKTOP
+                : "2".equals(agent) ? sp.getString(context.getString(R.string.sp_user_agent_custom), userAgentOriginal)
+                : userAgentOriginal;
+        if (!ua.equals(ws.getUserAgentString())) ws.setUserAgentString(ua);
+
+        int mode = Integer.valueOf(sp.getString(context.getString(R.string.sp_rendering), "0"));
+        if (site.contains(h + "dark")) mode = site.getBoolean(h + "dark", false) ? 2 : 0;
+        initRendering(mode);
     }
 
     private synchronized void initAlbum() {
@@ -285,6 +318,7 @@ public class NinjaWebView extends WebView implements AlbumController {
             return;
         }
 
+        if (!url.startsWith("javascript:")) applySite(url);
         super.loadUrl(url);
         if (browserController != null && foreground) {
             browserController.updateBookmarks();

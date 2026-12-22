@@ -86,12 +86,16 @@ public class TermuxBridge {
      * True jab user ne 3-dot menu se "Pause agent" kiya ho.
      * Userscript ise har action se pehle check karta hai.
      */
+    /** True jab ye tab split screen ke agent wale (upar) half me nahi hai. */
+    public volatile boolean blocked = false;
+
     @JavascriptInterface
     public boolean isAgentPaused() {
         if (!allowed()) return false;
         try {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-            return sp.getBoolean(context.getString(R.string.sp_agent_paused), false);
+            return blocked || context.getSharedPreferences("site_settings", Context.MODE_PRIVATE)
+                    .getBoolean(currentHost + "|agentPaused", false);
         } catch (Exception e) {
             return false;
         }
@@ -100,7 +104,7 @@ public class TermuxBridge {
     /** Clears the live-run files before a new /run so stale results are never read. */
     @JavascriptInterface
     public void reset() {
-        if (!allowed()) return;
+        if (!allowed() || blocked) return;
         String[] names = {"run.meta", "run.out", "run.input", "run.kill"};
         for (String n : names) {
             sharedFile(n).delete();
@@ -111,6 +115,7 @@ public class TermuxBridge {
     @JavascriptInterface
     public String request(String endpoint, String payloadJson, String id) {
         if (!allowed()) return "error: host not allowed";
+        if (blocked) return "error: split screen me agent sirf upar wale half me chalta hai";
         if (endpoint == null || !ENDPOINTS.contains(endpoint)) return "error: bad endpoint";
         if (id == null || !ID_RE.matcher(id).matches()) return "error: bad id";
 

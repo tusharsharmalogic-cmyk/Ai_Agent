@@ -37,6 +37,7 @@ public class NinjaWebViewClient extends WebViewClient {
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
         super.onPageStarted(view, url, favicon);
         ninjaWebView.getUserScriptHttp().revokeAll();
+        ninjaWebView.applySite(url);
 
         // Bridge sirf AI chat sites ke liye on hota hai (TermuxBridge.ALLOWED_HOSTS).
         try {
@@ -95,6 +96,10 @@ public class NinjaWebViewClient extends WebViewClient {
     // ── Custom JavaScript (Tampermonkey-style userscripts) ───────────────────
     private void injectUserScripts(WebView view, String url) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) {
+            return;
+        }
+        if (!context.getSharedPreferences(NinjaWebView.SITE_PREFS, Context.MODE_PRIVATE)
+                .getBoolean(NinjaWebView.hostOf(url) + "|scripts", true)) {
             return;
         }
         try {

@@ -1,5 +1,7 @@
 package io.github.mthli.Ninja.Activity;
 
+import android.graphics.Rect;
+import android.content.DialogInterface;
 import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -230,7 +232,9 @@ public class BrowserActivity extends Activity implements BrowserController {
                 sp.edit().putBoolean(getString(R.string.sp_first), false).commit();
             } else {
                 String last = sp.getString(getString(R.string.sp_last_url), null);
-                if (BrowserContainer.size() < 1 && last != null && !last.trim().isEmpty()) {
+                if (BrowserContainer.size() < 1 && sp.getBoolean("split_on", false)) {
+                    restoreSplit(sp);
+                } else if (BrowserContainer.size() < 1 && last != null && !last.trim().isEmpty()) {
                     pinAlbums(last);
                 } else {
                     pinAlbums(null);
@@ -261,6 +265,7 @@ public class BrowserActivity extends Activity implements BrowserController {
         }
 
         saveLastUrl();
+        saveSplit();
         IntentUnit.setContext(this);
         super.onPause();
     }
@@ -919,6 +924,13 @@ public class BrowserActivity extends Activity implements BrowserController {
             return;
         }
 
+        if (isSplit() && ((View) controller).getParent() == otherSlot()) {
+            focusPane(otherSlot());
+            if (expand) switcherPanel.expanded();
+            return;
+        }
+        final FrameLayout slot = contentFrame;
+
         if (currentAlbumController != null && anim) {
             currentAlbumController.deactivate();
             final View rv = (View) currentAlbumController;
@@ -934,8 +946,8 @@ public class BrowserActivity extends Activity implements BrowserController {
 
                 @Override
                 public void onAnimationStart(Animation animation) {
-                    contentFrame.removeAllViews();
-                    contentFrame.addView(av);
+                    slot.removeAllViews();
+                    slot.addView(av);
                 }
             });
             rv.startAnimation(fadeOut);
@@ -1025,6 +1037,15 @@ public class BrowserActivity extends Activity implements BrowserController {
 
     @Override
     public synchronized void removeAlbum(AlbumController controller) {
+        if (isSplit()) {
+            Object parent = ((View) controller).getParent();
+            if (parent == contentFrame) {
+                focusPane(otherSlot());
+                closeSplit();
+            } else if (parent == otherSlot()) {
+                closeSplit();
+            }
+        }
         if (currentAlbumController == null || BrowserContainer.size() <= 1) {
             switcherContainer.removeView(controller.getAlbumView());
             BrowserContainer.remove(controller);
@@ -1103,6 +1124,7 @@ public class BrowserActivity extends Activity implements BrowserController {
     }
 
     private void updateOmnibox() {
+        syncAgent();
         if (currentAlbumController == null) {
             return;
         }
@@ -1499,7 +1521,9 @@ public class BrowserActivity extends Activity implements BrowserController {
 
     private boolean isAgentPaused() {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
-        return sp.getBoolean(getString(R.string.sp_agent_paused), false);
+        return currentAlbumController instanceof NinjaWebView
+                && getSharedPreferences(NinjaWebView.SITE_PREFS, MODE_PRIVATE).getBoolean(
+                NinjaWebView.hostOf(((NinjaWebView) currentAlbumController).getUrl()) + "|agentPaused", false);
     }
 
     private void updateAgentBadge() {
@@ -1552,6 +1576,207 @@ public class BrowserActivity extends Activity implements BrowserController {
         }
     }
 
+
+    // ── Split screen ─────────────────────────────────────────────────────────
+    private FrameLayout topSlot, bottomSlot;
+    private LinearLayout splitBox;
+
+    private boolean isSplit() { return splitBox != null; }
+
+    private FrameLayout otherSlot() { return contentFrame == topSlot ? bottomSlot : topSlot; }
+
+    private AlbumController newTab(String url) {
+        AlbumController tab;
+        if (url == null || url.trim().isEmpty()) {
+            NinjaRelativeLayout home = (NinjaRelativeLayout) getLayoutInflater().inflate(R.layout.home, null, false);
+            home.setBrowserController(this);
+            home.setFlag(BrowserUnit.FLAG_HOME);
+            home.setAlbumTitle(getString(R.string.album_title_home));
+            initHomeGrid(home, true);
+            tab = home;
+        } else {
+            NinjaWebView web = new NinjaWebView(this);
+            web.setBrowserController(this);
+            web.setFlag(BrowserUnit.FLAG_NINJA);
+            web.setAlbumTitle(getString(R.string.album_untitled));
+            ViewUnit.bound(this, web);
+            web.loadUrl(url);
+            tab = web;
+        }
+        BrowserContainer.add(tab);
+        tab.getAlbumView().setVisibility(View.VISIBLE);
+        switcherContainer.addView(tab.getAlbumView(), LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        return tab;
+    }
+
+    private void setRatio(float r) {
+        r = Math.max(0.2f, Math.min(0.8f, r));
+        topSlot.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, r));
+        bottomSlot.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1f - r));
+        PreferenceManager.getDefaultSharedPreferences(this).edit().putFloat("split_ratio", r).apply();
+    }
+
+    private void openSplit(String url) {
+        if (isSplit()) return;
+        topSlot = contentFrame;
+        ViewGroup parent = (ViewGroup) topSlot.getParent();
+        int index = parent.indexOfChild(topSlot);
+        ViewGroup.LayoutParams lp = topSlot.getLayoutParams();
+        parent.removeView(topSlot);
+
+        splitBox = new LinearLayout(this);
+        splitBox.setOrientation(LinearLayout.VERTICAL);
+        bottomSlot = new FrameLayout(this);
+        View divider = new View(this);
+        divider.setBackgroundColor(0xFF607D8B);
+        divider.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                if (e.getAction() == MotionEvent.ACTION_MOVE && splitBox.getHeight() > 0) {
+                    int[] pos = new int[2];
+                    splitBox.getLocationOnScreen(pos);
+                    setRatio((e.getRawY() - pos[1]) / splitBox.getHeight());
+                }
+                return true;
+            }
+        });
+        int thick = (int) (14 * getResources().getDisplayMetrics().density);
+        splitBox.addView(topSlot);
+        splitBox.addView(divider, new LinearLayout.LayoutParams(-1, thick));
+        splitBox.addView(bottomSlot);
+        setRatio(PreferenceManager.getDefaultSharedPreferences(this).getFloat("split_ratio", 0.5f));
+        parent.addView(splitBox, index, lp);
+
+        bottomSlot.addView((View) newTab(url));
+        syncAgent();
+    }
+
+    private void closeSplit() {
+        if (!isSplit()) return;
+        View keep = (View) currentAlbumController;
+        topSlot.removeAllViews();
+        bottomSlot.removeAllViews();
+        ViewGroup parent = (ViewGroup) splitBox.getParent();
+        int index = parent.indexOfChild(splitBox);
+        ViewGroup.LayoutParams lp = splitBox.getLayoutParams();
+        parent.removeView(splitBox);
+        splitBox.removeView(topSlot);
+        parent.addView(topSlot, index, lp);
+        topSlot.addView(keep);
+        contentFrame = topSlot;
+        splitBox = null;
+        bottomSlot = null;
+        syncAgent();
+    }
+
+    private void focusPane(FrameLayout slot) {
+        if (slot == contentFrame || slot.getChildCount() == 0) return;
+        hideSearchPanel();
+        currentAlbumController.deactivate();
+        contentFrame = slot;
+        currentAlbumController = (AlbumController) slot.getChildAt(slot.getChildCount() - 1);
+        currentAlbumController.activate();
+        updateOmnibox();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent e) {
+        if (isSplit() && e.getAction() == MotionEvent.ACTION_DOWN) {
+            Rect rect = new Rect();
+            FrameLayout other = otherSlot();
+            if (other.getGlobalVisibleRect(rect) && rect.contains((int) e.getRawX(), (int) e.getRawY())) {
+                focusPane(other);
+            }
+        }
+        return super.dispatchTouchEvent(e);
+    }
+
+    // AI agent sirf upar wale half me chalta hai (run.* files shared hain).
+    private void syncAgent() {
+        Object top = null;
+        if (isSplit()) {
+            top = contentFrame == topSlot ? currentAlbumController : topSlot.getChildAt(0);
+        }
+        for (AlbumController c : BrowserContainer.list()) {
+            if (c instanceof NinjaWebView) {
+                ((NinjaWebView) c).getTermuxBridge().blocked = isSplit() && c != top;
+            }
+        }
+    }
+
+    private static String urlOf(Object tab) {
+        return tab instanceof NinjaWebView ? ((NinjaWebView) tab).getUrl() : null;
+    }
+
+    private void saveSplit() {
+        SharedPreferences.Editor ed = PreferenceManager.getDefaultSharedPreferences(this).edit();
+        ed.putBoolean("split_on", isSplit());
+        if (isSplit()) {
+            boolean topActive = contentFrame == topSlot;
+            ed.putString("split_top", urlOf(topActive ? currentAlbumController : topSlot.getChildAt(0)));
+            ed.putString("split_bottom", urlOf(topActive ? bottomSlot.getChildAt(0) : currentAlbumController));
+        }
+        ed.commit();
+    }
+
+    private void restoreSplit(SharedPreferences sp) {
+        currentAlbumController = newTab(sp.getString("split_top", null));
+        contentFrame.removeAllViews();
+        contentFrame.addView((View) currentAlbumController);
+        currentAlbumController.activate();
+        openSplit(sp.getString("split_bottom", null));
+        updateOmnibox();
+    }
+
+    // ── Per-site settings ────────────────────────────────────────────────────
+    private void showSiteSettings() {
+        final NinjaWebView web = (NinjaWebView) currentAlbumController;
+        final String host = NinjaWebView.hostOf(web.getUrl());
+        final SharedPreferences site = getSharedPreferences(NinjaWebView.SITE_PREFS, MODE_PRIVATE);
+        final SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        final String[] keys = {"js", "images", "desktop", "dark", "bigtext", "scripts"};
+        String[] labels = {"JavaScript", "Images", "Desktop mode", "Dark (invert)", "Bada text", "Custom scripts"};
+        boolean[] def = {sp.getBoolean(getString(R.string.sp_javascript), true),
+                sp.getBoolean(getString(R.string.sp_images), true),
+                "1".equals(sp.getString(getString(R.string.sp_user_agent), "0")),
+                "2".equals(sp.getString(getString(R.string.sp_rendering), "0")),
+                false, true};
+        final boolean[] on = new boolean[keys.length];
+        for (int i = 0; i < keys.length; i++) on[i] = site.getBoolean(host + "|" + keys[i], def[i]);
+        final boolean[] before = on.clone();
+
+        new AlertDialog.Builder(this)
+                .setTitle(host)
+                .setMultiChoiceItems(labels, on, new DialogInterface.OnMultiChoiceClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which, boolean checked) { on[which] = checked; }
+                })
+                .setPositiveButton("Save", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        SharedPreferences.Editor ed = site.edit();
+                        for (int i = 0; i < keys.length; i++) {
+                            if (on[i] != before[i]) ed.putBoolean(host + "|" + keys[i], on[i]);
+                        }
+                        ed.commit();
+                        web.applySite(web.getUrl());
+                        web.reload();
+                    }
+                })
+                .setNeutralButton("Reset", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        SharedPreferences.Editor ed = site.edit();
+                        for (String k : keys) ed.remove(host + "|" + k);
+                        ed.commit();
+                        web.applySite(web.getUrl());
+                        web.reload();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
     private boolean showOverflow() {
         final SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -1590,6 +1815,12 @@ public class BrowserActivity extends Activity implements BrowserController {
                 && isAiSite(((NinjaWebView) currentAlbumController).getUrl())) {
             stringList.add(Math.max(0, stringList.size() - 1), spItem);
             stringList.add(Math.max(0, stringList.size() - 1), agentToggleItem);
+        }
+        final String splitItem = isSplit() ? "Close split screen" : "Split screen";
+        final String siteItem = "Site settings";
+        stringList.add(Math.max(0, stringList.size() - 1), splitItem);
+        if (currentAlbumController instanceof NinjaWebView) {
+            stringList.add(Math.max(0, stringList.size() - 1), siteItem);
         }
 
         ListView listView = (ListView) layout.findViewById(R.id.dialog_list);
@@ -1730,12 +1961,17 @@ public class BrowserActivity extends Activity implements BrowserController {
                         }
                     });
                     gridView.startEditMode();
+                } else if (s.equals(splitItem)) {
+                    if (isSplit()) closeSplit(); else openSplit(null);
+                } else if (s.equals(siteItem)) {
+                    showSiteSettings();
                 } else if (s.equals(spItem)) { // Paste system prompt
                     pasteSystemPrompt();
                 } else if (s.equals(agentToggleItem)) { // Pause / Resume agent
                     SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(BrowserActivity.this);
                     boolean nowPaused = !isAgentPaused();
-                    prefs.edit().putBoolean(getString(R.string.sp_agent_paused), nowPaused).commit();
+                    getSharedPreferences(NinjaWebView.SITE_PREFS, MODE_PRIVATE).edit().putBoolean(
+                            NinjaWebView.hostOf(urlOf(currentAlbumController)) + "|agentPaused", nowPaused).commit();
                     updateAgentBadge();
                 } else if (s.equals(array[7])) { // Quit
                     finish();
